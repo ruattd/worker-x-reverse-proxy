@@ -1,0 +1,33 @@
+{
+  "name": "worker-x-reverse-proxy",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Read-only REST API wrapping X's internal guest web GraphQL for Cloudflare Workers.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0",
+    "pnpm": ">=11"
+  },
+  "packageManager": "pnpm@11.5.1",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start": "node scripts/dev.mjs",
+    "deploy": "wrangler deploy",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p test/tsconfig.json && tsc --noEmit -p tsconfig.scripts.json",
+    "test": "vitest run --pool=threads",
+    "test:watch": "vitest --pool=threads",
+    "test:worker": "vitest run --config vitest.workers.config.mts",
+    "test:live": "vitest run --config vitest.live.config.mts --pool=threads",
+    "check:live": "esbuild scripts/check-live.ts --bundle --platform=node --format=esm --outfile=.artifacts/check-live.mjs --log-level=warning && node .artifacts/check-live.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.0",
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  }
+}

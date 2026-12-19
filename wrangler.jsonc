@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "worker-x-reverse-proxy",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-16",
+  "observability": {
+    "enabled": true
+  }
+  // No X developer token or login cookie is needed for normal use.
+  // Optional: set API_KEY as a Worker access key with `wrangler secret put API_KEY`.
+  // X_WEB_BEARER is a rarely needed override; see .dev.vars.example. Never commit secrets here.
+}

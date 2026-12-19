@@ -1,0 +1,79 @@
+name: Capability checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Daily at 02:23 UTC / 10:23 Asia/Shanghai.
+    - cron: "23 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capability-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    name: Offline tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck Worker, tests and scripts
+        run: pnpm typecheck
+
+      - name: Run offline tests
+        run: pnpm test
+
+      - name: Run Worker tests inside local workerd
+        run: pnpm test:worker
+
+      - name: Build bundle (dry run)
+        run: pnpm build
+
+  live-guest-capabilities:
+    name: Live X guest capability report
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Probe every REST capability against real X guest access
+        id: live
+        # check-live always writes its JSON report, Markdown summary and
+        # $GITHUB_STEP_SUMMARY before exiting; a failing check still reports.
+        run: pnpm check:live --report .artifacts/live-report.json --summary .artifacts/live-summary.md
+
+      - name: Publish report files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-capability-report-${{ github.run_id }}
+          path: .artifacts/
+          if-no-files-found: error
+          retention-days: 30

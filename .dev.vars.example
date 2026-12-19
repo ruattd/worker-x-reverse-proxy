@@ -1,0 +1,12 @@
+# Both values are OPTIONAL. Normal local use needs no .dev.vars at all:
+# the Worker acquires its own X guest session automatically.
+#
+# Recommended when exposing the Worker: require callers to send
+#   Authorization: Bearer <API_KEY>
+# This is YOUR REST API access key, not an X credential.
+# API_KEY=replace-with-a-long-random-client-key
+#
+# Rarely needed: override the public web bearer embedded in X's frontend
+# if X rotates it and a new release has not updated the default yet.
+# This is still a guest web bearer, never your X password or cookie.
+# X_WEB_BEARER=replace-with-the-public-web-bearer
