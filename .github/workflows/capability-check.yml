@@ -74,6 +74,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: live-capability-report-${{ github.run_id }}
-          path: .artifacts/
+          # Reports live under the hidden .artifacts directory, which
+          # upload-artifact@v4 excludes by default.
+          path: |
+            .artifacts/live-report.json
+            .artifacts/live-summary.md
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
